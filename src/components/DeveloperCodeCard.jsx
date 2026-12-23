@@ -71,19 +71,19 @@ export function DeveloperCodeCard({ onSelectProject, onExploreEducation }) {
   };
 
   return (
-    <div
-      className="rounded-2xl overflow-hidden border shadow-2xl"
-      style={{
-        backgroundColor: '#0B1120',
-        borderColor: 'rgba(99, 102, 241, 0.25)',
-      }}
-    >
+    <div className="group/card relative rounded-2xl overflow-hidden code-card-surface">
+      {/* Subtle top accent highlight that intensifies on hover */}
+      <div
+        aria-hidden="true"
+        className="h-[2px] w-full bg-gradient-to-r from-indigo-500 via-cyan-400 to-indigo-500 opacity-65 group-hover/card:opacity-100 transition-opacity duration-300"
+      />
+
       {/* Window Top Bar with Tabs & Copy */}
       <div
         className="flex items-center justify-between gap-2 px-3.5 py-2.5 border-b"
         style={{
-          borderColor: 'rgba(148, 163, 184, 0.14)',
-          backgroundColor: 'rgba(15, 23, 42, 0.85)',
+          borderColor: 'rgba(148, 163, 184, 0.16)',
+          backgroundColor: 'rgba(20, 30, 56, 0.85)',
         }}
       >
         <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
@@ -205,18 +205,18 @@ export function DeveloperCodeCard({ onSelectProject, onExploreEducation }) {
                   <button
                     type="button"
                     onClick={() => onSelectProject?.(project)}
-                    className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-indigo-500/15 border border-transparent hover:border-indigo-400/30 transition-colors flex items-center justify-between gap-2 group cursor-pointer focus-ring"
+                    className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-indigo-500/20 border border-transparent hover:border-cyan-400/35 transition-colors flex items-center justify-between gap-2 group/row cursor-pointer focus-ring"
                   >
                     <span className="truncate">
                       <span className="text-indigo-400">{project.order}</span>
                       <span className="text-slate-500"> · </span>
-                      <span className="text-emerald-300 group-hover:text-white transition-colors">
+                      <span className="text-emerald-300 group-hover/row:text-white transition-colors">
                         {project.name}
                       </span>
                     </span>
                     <span className="inline-flex items-center gap-1 text-[11px] text-cyan-400 shrink-0">
                       <span>{project.technologies[0]}</span>
-                      <ExternalLink className="w-3 h-3 opacity-70 group-hover:opacity-100" />
+                      <ExternalLink className="w-3 h-3 opacity-70 group-hover/row:opacity-100" />
                     </span>
                   </button>
                 </li>
@@ -230,8 +230,8 @@ export function DeveloperCodeCard({ onSelectProject, onExploreEducation }) {
       <div
         className="px-5 py-3 border-t flex flex-wrap items-center justify-between gap-2 text-xs"
         style={{
-          borderColor: 'rgba(148, 163, 184, 0.14)',
-          backgroundColor: 'rgba(99, 102, 241, 0.12)',
+          borderColor: 'rgba(148, 163, 184, 0.16)',
+          background: 'linear-gradient(90deg, rgba(99, 102, 241, 0.18) 0%, rgba(6, 182, 212, 0.14) 100%)',
         }}
       >
         <span className="text-slate-300">

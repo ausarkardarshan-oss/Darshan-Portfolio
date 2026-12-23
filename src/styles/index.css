@@ -90,6 +90,21 @@ html.light {
   transform: translateY(-3px);
 }
 
+.code-card-surface {
+  background: linear-gradient(155deg, #121b38 0%, #0f172a 55%, #0c1d2e 100%);
+  border: 1px solid rgba(99, 102, 241, 0.34);
+  box-shadow: 0 20px 44px -18px rgba(2, 6, 23, 0.8);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.28s ease,
+    box-shadow 0.28s ease;
+}
+
+.code-card-surface:hover {
+  transform: translateY(-5px);
+  border-color: rgba(6, 182, 212, 0.6);
+  box-shadow: 0 26px 56px -14px rgba(79, 70, 229, 0.42), 0 0 24px -6px rgba(6, 182, 212, 0.28);
+}
+
 .text-gradient {
   background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
   -webkit-background-clip: text;
