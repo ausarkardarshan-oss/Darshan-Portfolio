@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en" class="dark scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Darshan Pramod Ausarkar | Full Stack Developer</title>
+    <meta
+      name="description"
+      content="Portfolio of Darshan Pramod Ausarkar — MCA student and Full Stack Developer from Nashik, India building modern web applications, AI-powered solutions, and scalable software systems."
+    />
+    <meta
+      name="keywords"
+      content="Darshan Pramod Ausarkar, Full Stack Developer, MCA, React.js, Node.js, Python, Django, Laravel, CodeIgniter, MongoDB, MySQL, Portfolio"
+    />
+    <meta name="author" content="Darshan Pramod Ausarkar" />
+    <meta name="theme-color" content="#070B14" />
+
+    <!-- Open Graph Metadata -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Darshan Pramod Ausarkar | Full Stack Developer" />
+    <meta
+      property="og:description"
+      content="MCA student and aspiring Full Stack Developer building modern web applications, AI-powered solutions, and scalable software systems."
+    />
+    <meta property="og:locale" content="en_IN" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Darshan Pramod Ausarkar | Full Stack Developer" />
+    <meta
+      name="twitter:description"
+      content="Full Stack Developer Portfolio — Education, Technical Skills, and Featured GitHub Projects."
+    />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Prevent theme flash before React mounts -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('portfolio-theme');
+          var theme = saved === 'light' ? 'light' : 'dark';
+          var root = document.documentElement;
+          root.classList.remove('light', 'dark');
+          root.classList.add(theme);
+          root.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
