@@ -126,11 +126,15 @@ export function ContactSection() {
         return;
       }
 
+      const fallbackReason =
+        data?.error ||
+        (response.status === 404
+          ? 'Contact API endpoint (/api/contact) was not found in this environment. You can send via your email app or copy your message below.'
+          : `Email delivery returned HTTP ${response.status}. You can send via your email app or copy your message below.`);
+
       setStatusMessage({
         type: 'fallback',
-        text:
-          data?.error ||
-          'Direct email delivery is unavailable in this environment. You can send via your email app or copy your message below.',
+        text: fallbackReason,
       });
     } catch {
       setStatusMessage({

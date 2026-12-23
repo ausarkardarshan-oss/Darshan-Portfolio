@@ -16,6 +16,29 @@ function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
+async function parseRequestBody(req) {
+  if (req.body !== undefined && req.body !== null) {
+    if (typeof req.body === 'string') {
+      return JSON.parse(req.body);
+    }
+    if (Buffer.isBuffer(req.body)) {
+      return JSON.parse(req.body.toString('utf8'));
+    }
+    return req.body;
+  }
+
+  if (typeof req.on !== 'function') {
+    return {};
+  }
+
+  const chunks = [];
+  for await (const chunk of req) {
+    chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : chunk);
+  }
+  const raw = Buffer.concat(chunks).toString('utf8').trim();
+  return raw ? JSON.parse(raw) : {};
+}
+
 function buildEmailContent({ cleanName, cleanEmail, cleanSubject, cleanMessage }) {
   const safeName = escapeHtml(cleanName);
   const safeEmail = escapeHtml(cleanEmail);
@@ -38,7 +61,18 @@ function buildEmailContent({ cleanName, cleanEmail, cleanSubject, cleanMessage }
   };
 }
 
-async function sendViaBrevoSmtp({ smtpHost, smtpPort, smtpUser, smtpPass, senderName, senderEmail, toEmail, replyToEmail, replyToName, content }) {
+async function attemptSmtpSend({
+  smtpHost,
+  smtpPort,
+  smtpUser,
+  smtpPass,
+  senderName,
+  senderEmail,
+  toEmail,
+  replyToEmail,
+  replyToName,
+  content,
+}) {
   const transporter = nodemailer.createTransport({
     host: smtpHost,
     port: smtpPort,
@@ -61,7 +95,30 @@ async function sendViaBrevoSmtp({ smtpHost, smtpPort, smtpUser, smtpPass, sender
   return info?.messageId || null;
 }
 
-async function sendViaBrevoApi({ apiKey, senderName, senderEmail, toEmail, replyToEmail, replyToName, content }) {
+async function sendViaBrevoSmtp(params) {
+  try {
+    return await attemptSmtpSend(params);
+  } catch (err) {
+    const isDnsError = err?.code === 'ENOTFOUND' || err?.code === 'EAI_AGAIN';
+    if (isDnsError && params.smtpHost === 'smtp-relay.brevo.com') {
+      return await attemptSmtpSend({
+        ...params,
+        smtpHost: 'smtp-relay.sendinblue.com',
+      });
+    }
+    throw err;
+  }
+}
+
+async function sendViaBrevoApi({
+  apiKey,
+  senderName,
+  senderEmail,
+  toEmail,
+  replyToEmail,
+  replyToName,
+  content,
+}) {
   const brevoResponse = await fetch(BREVO_ENDPOINT, {
     method: 'POST',
     headers: {
@@ -94,13 +151,11 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed.' });
   }
 
-  let body = req.body;
-  if (typeof body === 'string') {
-    try {
-      body = JSON.parse(body);
-    } catch {
-      return res.status(400).json({ error: 'Invalid JSON request body.' });
-    }
+  let body;
+  try {
+    body = await parseRequestBody(req);
+  } catch {
+    return res.status(400).json({ error: 'Invalid JSON request body.' });
   }
 
   const { name = '', email = '', subject = '', message = '', website = '' } = body || {};
