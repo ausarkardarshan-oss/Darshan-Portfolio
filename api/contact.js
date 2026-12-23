@@ -99,8 +99,12 @@ async function sendViaBrevoSmtp(params) {
   try {
     return await attemptSmtpSend(params);
   } catch (err) {
-    const isDnsError = err?.code === 'ENOTFOUND' || err?.code === 'EAI_AGAIN';
-    if (isDnsError && params.smtpHost === 'smtp-relay.brevo.com') {
+    const isDnsError =
+      err?.code === 'EDNS' ||
+      err?.code === 'ENOTFOUND' ||
+      err?.code === 'EAI_AGAIN' ||
+      /ENOTFOUND|EAI_AGAIN/i.test(err?.message || '');
+    if (isDnsError && params.smtpHost.trim().toLowerCase() === 'smtp-relay.brevo.com') {
       return await attemptSmtpSend({
         ...params,
         smtpHost: 'smtp-relay.sendinblue.com',

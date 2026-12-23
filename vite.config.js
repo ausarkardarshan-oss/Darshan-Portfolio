@@ -6,7 +6,7 @@ import contactHandler from './api/contact.js';
 
 function attachContactMiddleware(middlewares, env) {
   for (const [key, value] of Object.entries(env)) {
-    if (!(key in process.env)) {
+    if (key.startsWith('BREVO_') || key === 'CONTACT_TO_EMAIL' || !(key in process.env)) {
       process.env[key] = value;
     }
   }
