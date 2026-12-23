@@ -1,10 +1,11 @@
-import { ArrowRight, Check, Copy, Download, Mail, MapPin, Terminal } from 'lucide-react';
+import { ArrowRight, Check, Copy, Download, Mail, MapPin } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useState } from 'react';
+import { DeveloperCodeCard } from '../components/DeveloperCodeCard';
 import { GitHubIcon, LinkedInIcon } from '../components/SocialIcons';
 import { profileData } from '../data/profile';
 
-export function HeroSection({ onResumeClick, isCheckingResume }) {
+export function HeroSection({ onResumeClick, isCheckingResume, onSelectProject }) {
   const [copiedEmail, setCopiedEmail] = useState(false);
 
   const handleCopyEmail = async () => {
@@ -189,85 +190,17 @@ export function HeroSection({ onResumeClick, isCheckingResume }) {
             </div>
           </motion.div>
 
-          {/* Right Column: Developer Architecture Terminal Card */}
+          {/* Right Column: Interactive Developer Profile Card */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
             className="lg:col-span-5"
           >
-            <div className="surface-card rounded-2xl overflow-hidden">
-              {/* Window Top Bar */}
-              <div
-                className="flex items-center justify-between px-4 py-3 border-b"
-                style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'rgba(15, 23, 42, 0.35)' }}
-              >
-                <div className="flex items-center gap-2" aria-hidden="true">
-                  <span className="w-2.5 h-2.5 rounded-full bg-rose-500/80" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/80" />
-                </div>
-                <div
-                  className="flex items-center gap-1.5 text-xs"
-                  style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}
-                >
-                  <Terminal className="w-3.5 h-3.5 text-indigo-400" />
-                  <span>developer.profile.js</span>
-                </div>
-                <span className="w-10" aria-hidden="true" />
-              </div>
-
-              {/* Code Content */}
-              <div
-                className="p-5 sm:p-6 text-xs sm:text-[13px] leading-6 overflow-x-auto"
-                style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-secondary)' }}
-              >
-                <pre className="m-0">
-                  <code>
-                    <span className="text-indigo-400">const</span>{' '}
-                    <span className="text-cyan-400">developer</span>{' '}
-                    <span style={{ color: 'var(--text-muted)' }}>=</span> {'{\n'}
-                    {'  '}name:{' '}
-                    <span className="text-emerald-400">&quot;Darshan Pramod Ausarkar&quot;</span>,{'\n'}
-                    {'  '}role:{' '}
-                    <span className="text-emerald-400">&quot;Full Stack Developer&quot;</span>,{'\n'}
-                    {'  '}education:{' '}
-                    <span className="text-emerald-400">&quot;MCA (MET IOM) · Expected 2027&quot;</span>,{'\n'}
-                    {'  '}location:{' '}
-                    <span className="text-emerald-400">&quot;Nashik, Maharashtra, India&quot;</span>,{'\n'}
-                    {'  '}stack: {'{\n'}
-                    {'    '}frontend: [<span className="text-amber-300">&quot;React.js&quot;</span>, <span className="text-amber-300">&quot;Bootstrap&quot;</span>],{'\n'}
-                    {'    '}backend: [<span className="text-amber-300">&quot;Node.js&quot;</span>, <span className="text-amber-300">&quot;Django&quot;</span>, <span className="text-amber-300">&quot;Laravel&quot;</span>],{'\n'}
-                    {'    '}databases: [<span className="text-amber-300">&quot;MySQL&quot;</span>, <span className="text-amber-300">&quot;MongoDB&quot;</span>, <span className="text-amber-300">&quot;SQLite&quot;</span>],{'\n'}
-                    {'    '}aiAndQa: [<span className="text-amber-300">&quot;YOLO&quot;</span>, <span className="text-amber-300">&quot;OpenCV&quot;</span>, <span className="text-amber-300">&quot;Playwright&quot;</span>],{'\n'}
-                    {'  }'},{'\n'}
-                    {'  '}openToOpportunities:{' '}
-                    <span className="text-indigo-400">true</span>{'\n'}
-                    {'}'};
-                  </code>
-                </pre>
-              </div>
-
-              {/* Quick Anchor Jump Bar */}
-              <div
-                className="px-5 py-3.5 border-t flex flex-wrap items-center justify-between gap-2 text-xs"
-                style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--accent-soft)' }}
-              >
-                <span style={{ color: 'var(--text-secondary)' }}>
-                  7 Featured GitHub Repositories
-                </span>
-                <a
-                  href="#education"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    scrollToSection('education');
-                  }}
-                  className="font-semibold text-indigo-400 hover:underline focus-ring rounded"
-                >
-                  Explore Education &amp; Work →
-                </a>
-              </div>
-            </div>
+            <DeveloperCodeCard
+              onSelectProject={onSelectProject}
+              onExploreEducation={() => scrollToSection('education')}
+            />
           </motion.div>
         </div>
       </div>

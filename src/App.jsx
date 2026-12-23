@@ -85,7 +85,11 @@ export default function App() {
         />
 
         <main id="main-content" className="flex-1">
-          <HeroSection onResumeClick={handleResumeClick} isCheckingResume={isCheckingResume} />
+          <HeroSection
+            onResumeClick={handleResumeClick}
+            isCheckingResume={isCheckingResume}
+            onSelectProject={setSelectedProject}
+          />
           <EducationSection />
           <SkillsSection />
           <ProjectsSection onSelectProject={setSelectedProject} />
