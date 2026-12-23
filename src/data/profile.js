@@ -5,7 +5,7 @@ export const profileData = {
   title: 'Full Stack Developer',
   availabilityLabel: 'Open to Opportunities',
   location: 'Nashik, Maharashtra, India',
-  email: 'darshana.mca_iom@bkc.met.edu',
+  email: 'ausarkardarshan@gmail.com',
   phone: '+91 85309 21814',
   phoneHref: 'tel:+918530921814',
   linkedin: 'https://www.linkedin.com/in/darshan-ausarkar-13',
