@@ -13,7 +13,7 @@ export const educationList = [
     institution: 'CMCS College, Nashik',
     period: '2024',
     status: 'Completed',
-    detail: null,
+    detail: 'CGPA: 5.75',
   },
   {
     id: 'hsc',
