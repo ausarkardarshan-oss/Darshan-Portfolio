@@ -1,4 +1,4 @@
-import { Check, Copy, ExternalLink, Mail, MapPin, Phone, Send } from 'lucide-react';
+import { Check, Copy, ExternalLink, Loader2, Mail, MapPin, Phone, Send } from 'lucide-react';
 import { useState } from 'react';
 import { Reveal } from '../components/Reveal';
 import { SectionHeading } from '../components/SectionHeading';
@@ -10,6 +10,7 @@ const initialForm = {
   email: '',
   subject: '',
   message: '',
+  website: '',
 };
 
 export function ContactSection() {
@@ -46,6 +47,14 @@ export function ContactSection() {
     if (statusMessage) setStatusMessage(null);
   };
 
+  const buildMailtoHref = () => {
+    const subject = encodeURIComponent(`[Portfolio] ${form.subject.trim()} — from ${form.name.trim()}`);
+    const body = encodeURIComponent(
+      `Name: ${form.name.trim()}\nReply-To: ${form.email.trim()}\n\nMessage:\n${form.message.trim()}`
+    );
+    return `mailto:${profileData.email}?subject=${subject}&body=${body}`;
+  };
+
   const handleCopyEmail = async () => {
     try {
       await navigator.clipboard.writeText(profileData.email);
@@ -69,33 +78,68 @@ export function ContactSection() {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const validationErrors = validate();
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       setStatusMessage({
         type: 'error',
-        text: 'Please fix the highlighted fields before continuing.',
+        text: 'Please fix the highlighted fields before sending.',
       });
       return;
     }
 
     setSubmitting(true);
-    const subject = encodeURIComponent(`[Portfolio] ${form.subject.trim()} — from ${form.name.trim()}`);
-    const body = encodeURIComponent(
-      `Name: ${form.name.trim()}\nReply-To: ${form.email.trim()}\n\nMessage:\n${form.message.trim()}`
-    );
-    const mailtoHref = `mailto:${profileData.email}?subject=${subject}&body=${body}`;
+    setStatusMessage(null);
 
-    setTimeout(() => {
-      window.location.href = mailtoHref;
-      setSubmitting(false);
-      setStatusMessage({
-        type: 'info',
-        text: `Your email client has been opened with a pre-filled draft to ${profileData.email}. Since this static portfolio has no backend mail server, please send the email from your mail app or copy your message below.`,
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: form.name.trim(),
+          email: form.email.trim(),
+          subject: form.subject.trim(),
+          message: form.message.trim(),
+          website: form.website,
+        }),
       });
-    }, 250);
+
+      const data = await response.json().catch(() => ({}));
+
+      if (response.ok && data?.ok) {
+        setForm(initialForm);
+        setErrors({});
+        setStatusMessage({
+          type: 'success',
+          text: data.message || `Your message has been sent to ${profileData.email}. Thank you for reaching out!`,
+        });
+        return;
+      }
+
+      if (response.status === 400 && data?.error) {
+        setStatusMessage({
+          type: 'error',
+          text: data.error,
+        });
+        return;
+      }
+
+      setStatusMessage({
+        type: 'fallback',
+        text:
+          data?.error ||
+          'Direct email delivery is unavailable in this environment. You can send via your email app or copy your message below.',
+      });
+    } catch {
+      setStatusMessage({
+        type: 'fallback',
+        text: 'Unable to reach the email endpoint right now. You can send directly via your email app or copy your message below.',
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -241,7 +285,7 @@ export function ContactSection() {
             </div>
           </Reveal>
 
-          {/* Contact Form with Mailto Fallback */}
+          {/* Contact Form powered by Brevo Serverless API + Mailto Fallback */}
           <Reveal delay={0.08} className="lg:col-span-7">
             <form
               onSubmit={handleSubmit}
@@ -253,8 +297,22 @@ export function ContactSection() {
                   Send a Message
                 </h3>
                 <p className="mt-1 text-xs sm:text-sm" style={{ color: 'var(--text-muted)' }}>
-                  Submits directly via your default email client (<code className="text-indigo-400">mailto:</code> fallback) with full input validation.
+                  Messages are delivered directly via Brevo with full input validation and an automatic email-client fallback.
                 </p>
+              </div>
+
+              {/* Honeypot field for spam protection */}
+              <div className="hidden" aria-hidden="true">
+                <label htmlFor="contact-website">Website</label>
+                <input
+                  id="contact-website"
+                  name="website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={form.website}
+                  onChange={handleChange}
+                />
               </div>
 
               {statusMessage && (
@@ -265,24 +323,42 @@ export function ContactSection() {
                     backgroundColor:
                       statusMessage.type === 'error'
                         ? 'rgba(244, 63, 94, 0.1)'
-                        : 'rgba(16, 185, 129, 0.1)',
+                        : statusMessage.type === 'fallback'
+                          ? 'rgba(245, 158, 11, 0.1)'
+                          : 'rgba(16, 185, 129, 0.1)',
                     borderColor:
                       statusMessage.type === 'error'
                         ? 'rgba(244, 63, 94, 0.35)'
-                        : 'rgba(16, 185, 129, 0.35)',
-                    color: statusMessage.type === 'error' ? '#fb7185' : '#34d399',
+                        : statusMessage.type === 'fallback'
+                          ? 'rgba(245, 158, 11, 0.35)'
+                          : 'rgba(16, 185, 129, 0.35)',
+                    color:
+                      statusMessage.type === 'error'
+                        ? '#fb7185'
+                        : statusMessage.type === 'fallback'
+                          ? '#fbbf24'
+                          : '#34d399',
                   }}
                 >
                   <p>{statusMessage.text}</p>
-                  {statusMessage.type === 'info' && (
-                    <button
-                      type="button"
-                      onClick={handleCopyDraft}
-                      className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-semibold underline cursor-pointer"
-                    >
-                      {copiedDraft ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                      <span>{copiedDraft ? 'Message draft copied!' : 'Copy formatted message draft'}</span>
-                    </button>
+                  {statusMessage.type === 'fallback' && (
+                    <div className="mt-3 flex flex-wrap items-center gap-3">
+                      <a
+                        href={buildMailtoHref()}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold underline"
+                      >
+                        <Mail className="w-3.5 h-3.5" />
+                        <span>Open in Email App</span>
+                      </a>
+                      <button
+                        type="button"
+                        onClick={handleCopyDraft}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold underline cursor-pointer"
+                      >
+                        {copiedDraft ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                        <span>{copiedDraft ? 'Message draft copied!' : 'Copy formatted message draft'}</span>
+                      </button>
+                    </div>
                   )}
                 </div>
               )}
@@ -383,8 +459,8 @@ export function ContactSection() {
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold text-white transition-all hover:opacity-95 focus-ring cursor-pointer disabled:opacity-60"
                 style={{ background: 'linear-gradient(135deg, #6366F1 0%, #06B6D4 100%)' }}
               >
-                <Send className="w-4 h-4" />
-                <span>{submitting ? 'Opening Email Client...' : 'Compose Email'}</span>
+                {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                <span>{submitting ? 'Sending Message...' : 'Send Message'}</span>
               </button>
             </form>
           </Reveal>
